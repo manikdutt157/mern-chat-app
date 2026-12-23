@@ -65,6 +65,30 @@ NODE_ENV=production CLIENT_URL=https://your-domain.example npm start
 
 Set `NODE_ENV=production` and serve over HTTPS: auth cookies are `Secure`, `HttpOnly`, `SameSite=Strict`. If behind a reverse proxy, also set `TRUST_PROXY=1`. The backend serves `frontend/dist` automatically.
 
+## Deploy to Vercel
+
+The repository is configured for a single Vercel deployment:
+
+- **Root Directory:** project root
+- **Framework Preset:** Other (set by `vercel.json`)
+- **Build Command:** `npm run build`
+- **Output Directory:** `frontend/dist`
+- `api/[...route].js` exposes the Express + Socket.IO server as a Vercel Function for `/api/*` (including WebSocket upgrades at `/api/socket.io`).
+
+Set these environment variables in Vercel (Project Settings → Environment Variables):
+
+| Variable | Value |
+| --- | --- |
+| `MONGO_DB_URI` | Complete MongoDB Atlas URI (no quotes, no placeholders; URL-encode special characters in credentials) |
+| `JWT_SECRET` | Strong random secret (>= 32 chars) |
+| `NODE_ENV` | `production` |
+| `CLIENT_URL` | Exact deployed Vercel origin, e.g. `https://your-app.vercel.app` |
+| `TRUST_PROXY` | `1` (recommended on Vercel for rate limiting) |
+
+Do **not** set `VITE_API_URL` or `VITE_SOCKET_URL` for a single Vercel deployment — leave them unset so the frontend calls same-origin `/api/*`.
+
+Vercel Functions support WebSockets, but this app keeps online-user/socket mappings in process memory; multi-instance delivery needs shared state such as Redis, so realtime presence/messages are reliable only when all users hit the same function instance.
+
 ## Security measures
 
 - Passwords hashed with bcrypt; input validation on signup/login; constant-time comparison even for unknown users.

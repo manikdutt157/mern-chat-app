@@ -7,6 +7,7 @@ import mongoSanitize from "express-mongo-sanitize";
 import { rateLimit } from "express-rate-limit";
 import path, { dirname } from "path";
 import { fileURLToPath } from "url";
+import { pathToFileURL } from "url";
 
 import authRoutes from "./routes/auth.routes.js";
 import messageRoutes from "./routes/message.routes.js";
@@ -38,6 +39,17 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use(mongoSanitize());
 app.use(cookieParser());
+
+// Vercel functions do not run the local startup routine, so connect before API work.
+app.use("/api", async (req, res, next) => {
+  try {
+    await connectToMongoDB();
+    next();
+  } catch (error) {
+    console.error("Database unavailable:", error.message);
+    res.status(503).json({ error: "Database unavailable" });
+  }
+});
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -85,7 +97,7 @@ app.use((err, req, res, next) => {
   return res.status(status).json({ error: message });
 });
 
-const startServer = async () => {
+export const startServer = async () => {
   try {
     await connectToMongoDB();
     server.listen(PORT, () => {
@@ -97,4 +109,10 @@ const startServer = async () => {
   }
 };
 
-startServer();
+const isDirectRun =
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isDirectRun) startServer();
+
+export { app, server };
+export default server;

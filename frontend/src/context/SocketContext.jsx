@@ -21,7 +21,9 @@ export const SocketContextProvider = ({ children }) => {
                 import.meta.env.VITE_API_URL ||
                 window.location.origin;
             const socket = io(socketUrl, {
-                withCredentials: true
+                withCredentials: true,
+                path: "/api/socket.io",
+                transports: ["websocket"],
             });
 
             setSocket(socket);
