@@ -24,3 +24,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local MongoDB binaries/data
+.mongodb/
+.mongodb-data/
+
+# Legacy uploaded files
+backend/uploads/

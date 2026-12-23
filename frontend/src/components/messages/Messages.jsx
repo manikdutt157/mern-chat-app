@@ -6,6 +6,7 @@ import useListenMessages from "../../hooks/useListenMessages";
 import useConversation from "../../zustand/useConversation";
 import { MdDelete } from "react-icons/md";
 import toast from "react-hot-toast";
+import { apiUrl } from "../../utils/api";
 
 const Messages = () => {
   const { messages, loading } = useGetMessages();
@@ -34,7 +35,7 @@ const Messages = () => {
       console.log("Selected messages to delete:", selectedMsgs); // Debug log
 
       // Make API call to delete messages
-      const res = await fetch("/api/messages/delete", {
+      const res = await fetch(apiUrl("/api/messages/delete"), {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",

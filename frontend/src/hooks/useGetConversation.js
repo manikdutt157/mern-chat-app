@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { apiUrl } from "../utils/api";
 const useGetConversation = () => {
   const [loading, setLoading] = useState(false);
   const [conversations, setConversations] = useState([]);
@@ -8,7 +9,7 @@ const useGetConversation = () => {
     const getConversation = async () => {
       setLoading(true);
       try {
-        const res = await fetch("api/users");
+        const res = await fetch(apiUrl("/api/users"), { credentials: "include" });
         const data = await res.json();
         if (data.error) {
           throw new Error(data.error);

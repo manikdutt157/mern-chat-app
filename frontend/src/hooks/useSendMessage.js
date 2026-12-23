@@ -1,6 +1,7 @@
 import { useState } from "react"
 import useConversation from "../zustand/useConversation"
 import toast from "react-hot-toast";
+import { apiUrl } from "../utils/api";
 
 const useSendMessage = () => {
   
@@ -10,8 +11,9 @@ const useSendMessage = () => {
     const sendMessage = async (formData) => {
         setLoading(true);
         try {
-            const res = await fetch(`/api/messages/send/${selectedConversation._id}`, {
+            const res = await fetch(apiUrl(`/api/messages/send/${selectedConversation._id}`), {
                 method: "POST",
+                credentials: "include",
                 body: formData
             });
             

@@ -16,10 +16,12 @@ export const SocketContextProvider = ({ children }) => {
 
     useEffect(() => {
         if(authUser) {
-            const socket = io("http://localhost:5000", {
-                query: {
-                    userId: authUser._id
-                }
+            const socketUrl =
+                import.meta.env.VITE_SOCKET_URL ||
+                import.meta.env.VITE_API_URL ||
+                window.location.origin;
+            const socket = io(socketUrl, {
+                withCredentials: true
             });
 
             setSocket(socket);

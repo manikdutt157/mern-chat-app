@@ -1,36 +1,39 @@
 import express from "express";
-import { getMessages, sendMessage, getMessageFile, deleteMessages } from "../controllers/message.controller.js";
-import protectRoute from "../middleware/protectRoute.js";
 import multer from "multer";
-import path, { dirname } from "path";
-import { fileURLToPath } from "url";
+import {
+  getMessages,
+  sendMessage,
+  getMessageFile,
+  deleteMessages,
+} from "../controllers/message.controller.js";
+import protectRoute from "../middleware/protectRoute.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const ALLOWED_MIME_TYPES = new Set([
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "text/plain",
+]);
 
-// Configure multer for memory storage
 const storage = multer.memoryStorage();
 
-// File filter
 const fileFilter = (req, file, cb) => {
-  // Accept images and documents
-  if (file.mimetype.startsWith('image/') || 
-      file.mimetype === 'application/pdf' ||
-      file.mimetype === 'application/msword' ||
-      file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-      file.mimetype === 'text/plain') {
-    cb(null, true);
-  } else {
-    cb(new Error('Unsupported file type'), false);
+  const isImage = file.mimetype.startsWith("image/") && /^image\/[a-z0-9.+-]+$/i.test(file.mimetype);
+  if (isImage || ALLOWED_MIME_TYPES.has(file.mimetype)) {
+    return cb(null, true);
   }
+  const error = new Error("Unsupported file type");
+  error.status = 400;
+  return cb(error);
 };
 
 const upload = multer({
-  storage: storage,
-  fileFilter: fileFilter,
+  storage,
+  fileFilter,
   limits: {
-    fileSize: 5 * 1024 * 1024 // 5MB limit
-  }
+    fileSize: 5 * 1024 * 1024, // 5MB
+    files: 1,
+  },
 });
 
 const router = express.Router();
