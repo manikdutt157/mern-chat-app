@@ -6,7 +6,7 @@ import useListenMessages from "../../hooks/useListenMessages";
 import useConversation from "../../zustand/useConversation";
 import { MdDelete } from "react-icons/md";
 import toast from "react-hot-toast";
-import { apiUrl } from "../../utils/api";
+import { apiUrl, readJsonResponse } from "../../utils/api";
 
 const Messages = () => {
   const { messages, loading } = useGetMessages();
@@ -46,18 +46,11 @@ const Messages = () => {
 
       console.log("Response status:", res.status); // Debug log
 
-      let data;
-      const contentType = res.headers.get("content-type");
-      if (contentType && contentType.includes("application/json")) {
-        data = await res.json();
-        console.log("Response data:", data); // Debug log
-      } else {
-        console.log("No JSON response received"); // Debug log
-        data = { message: "Messages deleted successfully" };
-      }
+      const data = await readJsonResponse(res);
+      console.log("Response data:", data); // Debug log
 
       if (!res.ok) {
-        throw new Error(data.error || `Failed to delete messages: ${res.status}`);
+        throw new Error(data?.error || `Failed to delete messages: ${res.status}`);
       }
 
       toast.success(data.message || "Messages deleted successfully");

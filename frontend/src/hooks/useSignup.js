@@ -1,7 +1,7 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useAuthContext } from "../context/AuthContext";
-import { apiUrl } from "../utils/api";
+import { apiUrl, readJsonResponse } from "../utils/api";
 
 const useSignup = () => {
   const [loading, setLoading] = useState(false);
@@ -19,9 +19,9 @@ const useSignup = () => {
             body: JSON.stringify({fullName, username, password, confirmPassword, gender})
         })
 
-        const data = await res.json();
-        if(data.error){
-            throw new Error(data.error)
+        const data = await readJsonResponse(res);
+        if(!res.ok || data?.error){
+            throw new Error(data?.error || `Signup failed (${res.status})`)
         }
 
         // localstorage 

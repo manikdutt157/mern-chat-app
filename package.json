@@ -6,7 +6,7 @@
     "server": "nodemon backend/server.js",
     "start": "node backend/server.js",
     "dev": "concurrently -k -n api,web -c blue,magenta \"npm run server\" \"npm --prefix frontend run dev\"",
-    "build": "npm --prefix frontend run build"
+    "build": "npm install --include=dev --prefix frontend && npm run build --prefix frontend"
   },
   "type": "module",
   "keywords": [],
